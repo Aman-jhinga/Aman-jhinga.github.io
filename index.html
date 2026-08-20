@@ -201,56 +201,92 @@
   .legend span{display:flex;align-items:center;gap:6px;}
   .dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
 
-  .week{
-    display:grid;
-    grid-template-columns:repeat(5, minmax(150px,1fr));
-    gap:14px;
-    overflow-x:auto;
+  .grid-wrap{overflow-x:auto;}
+  table.tt{
+    border-collapse:collapse;
+    width:100%;
+    min-width:760px;
+    table-layout:fixed;
   }
-  .day-col{min-width:150px;}
-  .day-label{
+  table.tt th, table.tt td{
+    border:1px solid var(--paper-line);
+  }
+  table.tt thead th{
     font-family:'IBM Plex Mono', monospace;
     font-size:11px;
     letter-spacing:0.12em;
     text-transform:uppercase;
     color:var(--ink);
-    border-bottom:2px solid var(--ink);
-    padding-bottom:6px;
-    margin-bottom:12px;
-  }
-  .day-empty{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    color:#B8C0D2;
-    padding:8px 2px;
-  }
-
-  .slot-card{
-    position:relative;
     background:var(--card);
-    border:1px solid var(--paper-line);
-    border-left:3px solid var(--steel);
-    border-radius:var(--radius);
-    padding:9px 10px 9px 12px;
-    margin-bottom:10px;
+    padding:9px 6px;
+    border-bottom:2px solid var(--ink);
+    text-align:left;
   }
-  .slot-card.type-Lab{border-left-color:var(--teal);}
-  .slot-card.type-Tutorial{border-left-color:var(--plum);}
-  .slot-card.type-Theory{border-left-color:var(--steel);}
-  .slot-card.type-Class{border-left-color:var(--amber);}
-  .slot-card.clash{
+  table.tt thead th.time-head{
+    width:76px;
+    border-bottom:2px solid var(--ink);
+  }
+  table.tt tbody td.time-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    padding:6px 8px;
+    background:var(--paper);
+    vertical-align:top;
+    white-space:nowrap;
+  }
+  table.tt tbody td.empty-cell{
+    background:var(--card);
+  }
+  table.tt tbody td.slot-cell{
+    vertical-align:top;
+    padding:0;
+    background:var(--card);
+  }
+  .cell-inner{
+    height:100%;
+    padding:8px 9px;
+    border-left:3px solid var(--steel);
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .cell-inner.type-Lab{border-left-color:var(--teal);}
+  .cell-inner.type-Tutorial{border-left-color:var(--plum);}
+  .cell-inner.type-Theory{border-left-color:var(--steel);}
+  .cell-inner.type-Class{border-left-color:var(--amber);}
+  .cell-inner.clash{
     border-left-color:#C0392B;
     background:#FDEDEB;
   }
-  .clash-flag{
+  .cell-subject{
+    font-size:13.5px;
+    font-weight:500;
+    line-height:1.25;
+    word-break:break-word;
+  }
+  .cell-type{
     font-family:'IBM Plex Mono', monospace;
     font-size:9.5px;
     letter-spacing:0.06em;
     text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .cell-time{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    color:#9AA6BE;
+  }
+  .cell-clash-flag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
     color:#C0392B;
     font-weight:600;
-    margin-top:4px;
   }
+  .stacked{border-top:1px dashed var(--paper-line);margin-top:4px;padding-top:4px;}
+
   .clash-banner{
     display:none;
     background:#FDEDEB;
@@ -263,40 +299,6 @@
     color:#8C2E24;
   }
 
-  .slot-time{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    color:var(--ink-soft);
-    display:flex;
-    align-items:center;
-    gap:5px;
-    margin-bottom:4px;
-  }
-  .tick{
-    width:10px;height:1px;background:var(--paper-line);display:inline-block;
-  }
-  .slot-subject{
-    font-size:14px;
-    font-weight:500;
-    line-height:1.25;
-    word-break:break-word;
-  }
-  .slot-type{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:9.5px;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-    margin-top:3px;
-  }
-
-  .extra-note{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:10.5px;
-    color:#9AA6BE;
-    margin-top:2px;
-  }
-
   footer{
     margin-top:56px;
     padding-top:18px;
@@ -307,8 +309,7 @@
   }
 
   @media (max-width:760px){
-    .week{grid-template-columns:1fr;}
-    .day-col{min-width:0;}
+    table.tt{min-width:640px;}
   }
 </style>
 </head>
@@ -349,7 +350,17 @@
       <span><span class="dot" style="background:#C0392B"></span>Clash</span>
     </div>
 
-    <div class="week" id="week"></div>
+    <div class="grid-wrap">
+      <table class="tt" id="week">
+        <thead>
+          <tr>
+            <th class="time-head"></th>
+            <th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th>
+          </tr>
+        </thead>
+        <tbody id="week-body"></tbody>
+      </table>
+    </div>
   </div>
 
   <footer>Generated from the master timetable · Friday's F7 slot runs 9:30 – 11:30 AM and overlaps the tail of F1 and the start of F2</footer>
@@ -358,6 +369,19 @@
 <script src="timetable_data.json.js"></script>
 <script>
   const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  // 10 hourly rows from 8:30 AM to 6:30 PM
+  const ROW_STARTS = [510,570,630,690,750,810,870,930,990,1050]; // minutes since midnight
+  const ROW_LABELS = ['8:30 AM','9:30 AM','10:30 AM','11:30 AM','12:30 PM','1:30 PM','2:30 PM','3:30 PM','4:30 PM','5:30 PM'];
+
+  function toMinutes(str){
+    const m = str.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    let h = parseInt(m[1],10), min = parseInt(m[2],10);
+    const ap = m[3].toUpperCase();
+    if(ap==='PM' && h!==12) h+=12;
+    if(ap==='AM' && h===12) h=0;
+    return h*60+min;
+  }
+
   let byId = {};
   let list = [];
   TIMETABLE_DATA.forEach(s => { byId[s.misno] = s; list.push(s); });
@@ -367,55 +391,108 @@
   const statusEl = document.getElementById('status');
   const suggEl = document.getElementById('suggestions');
   const resultEl = document.getElementById('result');
-  const weekEl = document.getElementById('week');
+  const weekBody = document.getElementById('week-body');
+
+  function buildCellInner(e){
+    const inner = document.createElement('div');
+    inner.className = 'cell-inner type-' + e.type + (e.clash ? ' clash' : '');
+    const subj = document.createElement('div');
+    subj.className = 'cell-subject';
+    subj.textContent = e.subject;
+    const type = document.createElement('div');
+    type.className = 'cell-type';
+    type.textContent = e.type + ' · ' + e.label;
+    const time = document.createElement('div');
+    time.className = 'cell-time';
+    time.textContent = e.start + ' – ' + e.end;
+    inner.appendChild(subj);
+    inner.appendChild(type);
+    inner.appendChild(time);
+    if(e.clash){
+      const flag = document.createElement('div');
+      flag.className = 'cell-clash-flag';
+      flag.textContent = '⚠ overlap';
+      inner.appendChild(flag);
+    }
+    return inner;
+  }
 
   function render(student){
     document.getElementById('out-name').textContent = student.name;
     document.getElementById('out-meta').textContent = 'MIS ' + student.misno;
     document.getElementById('out-branch').textContent = student.branch;
 
-    weekEl.innerHTML = '';
-    DAYS.forEach(day => {
-      const col = document.createElement('div');
-      col.className = 'day-col';
-      const label = document.createElement('div');
-      label.className = 'day-label';
-      label.textContent = day;
-      col.appendChild(label);
-
-      const items = student.entries.filter(e => e.day === day);
-      if(items.length === 0){
-        const empty = document.createElement('div');
-        empty.className = 'day-empty';
-        empty.textContent = '— free —';
-        col.appendChild(empty);
+    // Build per-day matrices: rowsOccupiedBy[day][rowIdx] = {entry, isStart, span} or null
+    const dayEntries = {};
+    DAYS.forEach(d => dayEntries[d] = []);
+    student.entries.forEach(e => {
+      const start = toMinutes(e.start);
+      const end = toMinutes(e.end);
+      const rowStart = ROW_STARTS.indexOf(start);
+      let span = Math.max(1, Math.round((end-start)/60));
+      if(rowStart === -1){
+        // fallback: find nearest row
+        let idx = ROW_STARTS.findIndex(r => r > start);
+        if(idx === -1) idx = ROW_STARTS.length-1;
+        else if(idx > 0) idx -= 1;
+        dayEntries[e.day].push({e, row: idx, span: Math.max(1, Math.round((end-start)/60))});
       } else {
-        items.forEach(e => {
-          const card = document.createElement('div');
-          card.className = 'slot-card type-' + e.type + (e.clash ? ' clash' : '');
-          const time = document.createElement('div');
-          time.className = 'slot-time';
-          time.innerHTML = '<span class="tick"></span>' + e.start + ' – ' + e.end;
-          const subj = document.createElement('div');
-          subj.className = 'slot-subject';
-          subj.textContent = e.subject;
-          const type = document.createElement('div');
-          type.className = 'slot-type';
-          type.textContent = e.type + '  ·  ' + e.label;
-          card.appendChild(time);
-          card.appendChild(subj);
-          card.appendChild(type);
-          if(e.clash){
-            const flag = document.createElement('div');
-            flag.className = 'clash-flag';
-            flag.textContent = '⚠ overlaps another session';
-            card.appendChild(flag);
-          }
-          col.appendChild(card);
-        });
+        dayEntries[e.day].push({e, row: rowStart, span});
       }
-      weekEl.appendChild(col);
     });
+
+    // coverage[day] = array of length 10; each slot holds null, 'covered', or {entries:[...], span}
+    const coverage = {};
+    DAYS.forEach(d => { coverage[d] = new Array(ROW_STARTS.length).fill(null); });
+
+    DAYS.forEach(day => {
+      dayEntries[day].sort((a,b) => a.row - b.row);
+      dayEntries[day].forEach(item => {
+        const r = item.row;
+        if(r < 0 || r >= ROW_STARTS.length) return;
+        if(coverage[day][r] === null){
+          coverage[day][r] = {entries:[item.e], span: item.span};
+          for(let k=1; k<item.span && r+k<ROW_STARTS.length; k++){
+            coverage[day][r+k] = 'covered';
+          }
+        } else if(coverage[day][r] === 'covered'){
+          // shouldn't normally happen; skip safely
+        } else {
+          // stack into existing start cell
+          coverage[day][r].entries.push(item.e);
+        }
+      });
+    });
+
+    weekBody.innerHTML = '';
+    for(let r=0; r<ROW_STARTS.length; r++){
+      const tr = document.createElement('tr');
+      const timeTd = document.createElement('td');
+      timeTd.className = 'time-label';
+      timeTd.textContent = ROW_LABELS[r];
+      tr.appendChild(timeTd);
+
+      DAYS.forEach(day => {
+        const cell = coverage[day][r];
+        if(cell === 'covered'){
+          return; // skip, merged into a previous rowspan
+        }
+        const td = document.createElement('td');
+        if(cell === null){
+          td.className = 'empty-cell';
+        } else {
+          td.className = 'slot-cell';
+          if(cell.span > 1) td.rowSpan = cell.span;
+          cell.entries.forEach((e, i) => {
+            const inner = buildCellInner(e);
+            if(i > 0) inner.classList.add('stacked');
+            td.appendChild(inner);
+          });
+        }
+        tr.appendChild(td);
+      });
+      weekBody.appendChild(tr);
+    }
 
     const hasClash = student.entries.some(e => e.clash);
     document.getElementById('clash-banner').style.display = hasClash ? 'block' : 'none';
