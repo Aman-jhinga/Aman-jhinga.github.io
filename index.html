@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timetable Lookup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF1F6;
+    --paper-line:#CBD5E5;
+    --ink:#16233F;
+    --ink-soft:#4B5A7A;
+    --amber:#E2A83D;
+    --teal:#3E7C6B;
+    --plum:#7B5EA7;
+    --steel:#5C6C8C;
+    --card:#FFFFFF;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0/100% 28px,
+      linear-gradient(90deg, var(--paper-line) 1px, transparent 1px) 0 0/28px 100%,
+      var(--paper);
+    background-attachment:local;
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+
+  .wrap{max-width:920px;margin:0 auto;padding:48px 20px 80px;}
+
+  header.hero{
+    text-align:left;
+    margin-bottom:36px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:22px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px;height:1px;background:var(--ink-soft);display:inline-block;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-optical-sizing:auto;
+    font-weight:600;
+    font-size:clamp(32px,6vw,52px);
+    line-height:1.02;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{
+    font-style:italic;
+    font-weight:400;
+    color:var(--amber);
+  }
+  .sub{
+    font-size:15px;
+    color:var(--ink-soft);
+    max-width:520px;
+    line-height:1.5;
+  }
+
+  .search-panel{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    padding:22px;
+    margin-bottom:32px;
+    box-shadow:0 1px 0 rgba(22,35,63,0.04);
+    position:relative;
+  }
+  .search-panel::before{
+    content:"ID";
+    position:absolute;
+    top:-9px;left:16px;
+    background:var(--paper);
+    padding:0 8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.12em;
+    color:var(--ink-soft);
+  }
+  .search-row{display:flex;gap:10px;flex-wrap:wrap;}
+  input#misno{
+    flex:1 1 220px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:18px;
+    letter-spacing:0.04em;
+    padding:12px 14px;
+    border:1.5px solid var(--ink);
+    border-radius:var(--radius);
+    background:var(--paper);
+    color:var(--ink);
+  }
+  input#misno:focus{outline:2px solid var(--amber);outline-offset:1px;}
+  button#go{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:0 22px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    transition:background 0.15s ease;
+  }
+  button#go:hover{background:var(--steel);}
+  button#go:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+  #suggestions{
+    margin-top:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    max-height:160px;
+    overflow-y:auto;
+  }
+  #suggestions div{
+    padding:6px 4px;
+    cursor:pointer;
+    border-bottom:1px dotted var(--paper-line);
+  }
+  #suggestions div:hover, #suggestions div.active{
+    background:var(--paper);
+    color:var(--ink);
+  }
+  #suggestions .name{color:var(--ink);font-weight:500;}
+
+  #status{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:8px;
+    min-height:16px;
+  }
+
+  #result{display:none;}
+  .card-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-bottom:22px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .card-header .name{
+    font-family:'Fraunces', serif;
+    font-size:26px;
+    font-weight:600;
+  }
+  .card-header .meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.03em;
+  }
+  .card-header .branch-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--paper);
+    padding:5px 10px;
+    border-radius:20px;
+  }
+
+  .legend{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:24px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+  }
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+  .week{
+    display:grid;
+    grid-template-columns:repeat(5, minmax(150px,1fr));
+    gap:14px;
+    overflow-x:auto;
+  }
+  .day-col{min-width:150px;}
+  .day-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink);
+    border-bottom:2px solid var(--ink);
+    padding-bottom:6px;
+    margin-bottom:12px;
+  }
+  .day-empty{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#B8C0D2;
+    padding:8px 2px;
+  }
+
+  .slot-card{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-left:3px solid var(--steel);
+    border-radius:var(--radius);
+    padding:9px 10px 9px 12px;
+    margin-bottom:10px;
+  }
+  .slot-card.type-Lab{border-left-color:var(--teal);}
+  .slot-card.type-Tutorial{border-left-color:var(--plum);}
+  .slot-card.type-Theory{border-left-color:var(--steel);}
+  .slot-card.type-Class{border-left-color:var(--amber);}
+  .slot-card.clash{
+    border-left-color:#C0392B;
+    background:#FDEDEB;
+  }
+  .clash-flag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:#C0392B;
+    font-weight:600;
+    margin-top:4px;
+  }
+  .clash-banner{
+    display:none;
+    background:#FDEDEB;
+    border:1px solid #E4B3AC;
+    border-left:3px solid #C0392B;
+    border-radius:var(--radius);
+    padding:12px 14px;
+    margin-bottom:20px;
+    font-size:13px;
+    color:#8C2E24;
+  }
+
+  .slot-time{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:5px;
+    margin-bottom:4px;
+  }
+  .tick{
+    width:10px;height:1px;background:var(--paper-line);display:inline-block;
+  }
+  .slot-subject{
+    font-size:14px;
+    font-weight:500;
+    line-height:1.25;
+    word-break:break-word;
+  }
+  .slot-type{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-top:3px;
+  }
+
+  .extra-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:#9AA6BE;
+    margin-top:2px;
+  }
+
+  footer{
+    margin-top:56px;
+    padding-top:18px;
+    border-top:1px solid var(--paper-line);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#9AA6BE;
+  }
+
+  @media (max-width:760px){
+    .week{grid-template-columns:1fr;}
+    .day-col{min-width:0;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Student Timetable</div>
+    <h1>Find your <em>week</em>,<br>clash&#8209;free.</h1>
+    <p class="sub">Enter your MIS number to pull up your personal weekly schedule — every lab, theory, and tutorial slot, laid out day by day.</p>
+  </header>
+
+  <div class="search-panel">
+    <div class="search-row">
+      <input type="text" id="misno" placeholder="e.g. 612501099" autocomplete="off" inputmode="numeric" aria-label="MIS number">
+      <button id="go">Look up</button>
+    </div>
+    <div id="suggestions"></div>
+    <div id="status"></div>
+  </div>
+
+  <div id="result">
+    <div class="card-header">
+      <div>
+        <div class="name" id="out-name"></div>
+        <div class="meta" id="out-meta"></div>
+      </div>
+      <div class="branch-tag" id="out-branch"></div>
+    </div>
+
+    <div class="clash-banner" id="clash-banner">⚠ This schedule has overlapping sessions — flagged in red below.</div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:var(--teal)"></span>Lab</span>
+      <span><span class="dot" style="background:var(--steel)"></span>Theory</span>
+      <span><span class="dot" style="background:var(--plum)"></span>Tutorial</span>
+      <span><span class="dot" style="background:var(--amber)"></span>Elective / Class</span>
+      <span><span class="dot" style="background:#C0392B"></span>Clash</span>
+    </div>
+
+    <div class="week" id="week"></div>
+  </div>
+
+  <footer>Generated from the master timetable · Friday's F7 slot runs 9:30 – 11:30 AM and overlaps the tail of F1 and the start of F2</footer>
+</div>
+
+<script src="timetable_data.json.js"></script>
+<script>
+  const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  let byId = {};
+  let list = [];
+  TIMETABLE_DATA.forEach(s => { byId[s.misno] = s; list.push(s); });
+
+  const input = document.getElementById('misno');
+  const goBtn = document.getElementById('go');
+  const statusEl = document.getElementById('status');
+  const suggEl = document.getElementById('suggestions');
+  const resultEl = document.getElementById('result');
+  const weekEl = document.getElementById('week');
+
+  function render(student){
+    document.getElementById('out-name').textContent = student.name;
+    document.getElementById('out-meta').textContent = 'MIS ' + student.misno;
+    document.getElementById('out-branch').textContent = student.branch;
+
+    weekEl.innerHTML = '';
+    DAYS.forEach(day => {
+      const col = document.createElement('div');
+      col.className = 'day-col';
+      const label = document.createElement('div');
+      label.className = 'day-label';
+      label.textContent = day;
+      col.appendChild(label);
+
+      const items = student.entries.filter(e => e.day === day);
+      if(items.length === 0){
+        const empty = document.createElement('div');
+        empty.className = 'day-empty';
+        empty.textContent = '— free —';
+        col.appendChild(empty);
+      } else {
+        items.forEach(e => {
+          const card = document.createElement('div');
+          card.className = 'slot-card type-' + e.type + (e.clash ? ' clash' : '');
+          const time = document.createElement('div');
+          time.className = 'slot-time';
+          time.innerHTML = '<span class="tick"></span>' + e.start + ' – ' + e.end;
+          const subj = document.createElement('div');
+          subj.className = 'slot-subject';
+          subj.textContent = e.subject;
+          const type = document.createElement('div');
+          type.className = 'slot-type';
+          type.textContent = e.type + '  ·  ' + e.label;
+          card.appendChild(time);
+          card.appendChild(subj);
+          card.appendChild(type);
+          if(e.clash){
+            const flag = document.createElement('div');
+            flag.className = 'clash-flag';
+            flag.textContent = '⚠ overlaps another session';
+            card.appendChild(flag);
+          }
+          col.appendChild(card);
+        });
+      }
+      weekEl.appendChild(col);
+    });
+
+    const hasClash = student.entries.some(e => e.clash);
+    document.getElementById('clash-banner').style.display = hasClash ? 'block' : 'none';
+
+    resultEl.style.display = 'block';
+    statusEl.textContent = '';
+  }
+
+  function lookup(){
+    const q = input.value.trim();
+    suggEl.innerHTML = '';
+    if(!q){ statusEl.textContent = 'Enter a MIS number.'; resultEl.style.display='none'; return; }
+    const student = byId[q];
+    if(student){
+      render(student);
+    } else {
+      resultEl.style.display = 'none';
+      statusEl.textContent = 'No student found with MIS number "' + q + '".';
+    }
+  }
+
+  goBtn.addEventListener('click', lookup);
+  input.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ lookup(); }
+  });
+
+  input.addEventListener('input', () => {
+    const q = input.value.trim();
+    suggEl.innerHTML = '';
+    if(q.length < 3){ return; }
+    const matches = list.filter(s => s.misno.startsWith(q)).slice(0, 8);
+    matches.forEach(m => {
+      const div = document.createElement('div');
+      div.innerHTML = m.misno + ' &mdash; <span class="name">' + m.name + '</span>';
+      div.addEventListener('click', () => {
+        input.value = m.misno;
+        suggEl.innerHTML = '';
+        lookup();
+      });
+      suggEl.appendChild(div);
+    });
+  });
+</script>
+</body>
+</html>
